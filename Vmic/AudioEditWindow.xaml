@@ -1,0 +1,49 @@
+<Window x:Class="Vmic.AudioEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Vmic"
+        Title="编辑音频" Width="740" MinWidth="540" Height="382" MinHeight="335"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" UseLayoutRounding="True">
+    <Border Background="{DynamicResource ApplicationBackgroundBrush}" Padding="16">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock x:Name="SoundName" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                       Margin="0,0,0,12" />
+            <Border Grid.Row="1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="1" Margin="0,0,0,12">
+                <local:WaveformTimeline x:Name="Timeline" ClipToBounds="True" AutomationProperties.Name="音频波形与截取范围" />
+            </Border>
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="100" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="100" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Label Content="起点（秒）" Target="{Binding ElementName=StartTime}" Padding="0,0,6,0" VerticalAlignment="Center" />
+                <TextBox Grid.Column="1" x:Name="StartTime" TextAlignment="Right"
+                         TextChanged="OnTimeChanged" AutomationProperties.Name="起点（秒）" />
+                <Label Grid.Column="2" Content="终点（秒）" Target="{Binding ElementName=EndTime}" Padding="14,0,6,0"
+                       VerticalAlignment="Center" />
+                <TextBox Grid.Column="3" x:Name="EndTime" TextAlignment="Right"
+                         TextChanged="OnTimeChanged" AutomationProperties.Name="终点（秒）" />
+                <TextBlock Grid.Column="4" x:Name="PositionText" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           AutomationProperties.Name="播放位置" />
+            </Grid>
+            <DockPanel Grid.Row="3" Margin="0,14,0,0" LastChildFill="False">
+                <Button Content="恢复原始" x:Name="RestoreButton" Click="OnRestore" Margin="0,0,6,0" />
+                <Button Content="试听" x:Name="PreviewButton" MinWidth="64" Click="OnPreview" />
+                <Button DockPanel.Dock="Right" Content="取消" IsCancel="True" MinWidth="73" />
+                <Button DockPanel.Dock="Right" Content="保存" x:Name="SaveButton" IsDefault="True" MinWidth="73"
+                        Style="{DynamicResource AccentButtonStyle}" Click="OnSave" Margin="0,0,6,0" />
+            </DockPanel>
+        </Grid>
+    </Border>
+</Window>

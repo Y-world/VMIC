@@ -1,0 +1,265 @@
+<Window x:Class="Vmic.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VMIC" Icon="Assets/Vmic.ico" Width="1140" Height="730"
+        MinWidth="820" MinHeight="530" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" UseLayoutRounding="True"
+        AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
+    <Grid x:Name="Shell" Background="{DynamicResource ApplicationBackgroundBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="218" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}"
+                BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,1,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="16,17,16,15">
+                    <TextBlock Text="连接状态" FontSize="18" FontWeight="SemiBold" />
+                    <DockPanel Margin="0,12,0,0">
+                        <Ellipse DockPanel.Dock="Left" x:Name="StatusDot" Fill="{DynamicResource TextFillColorSecondaryBrush}"
+                                 Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0" />
+                        <TextBlock x:Name="ConnectionText" Text="正在检测" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </DockPanel>
+                    <Separator Margin="0,13,0,11" />
+                    <TextBlock Text="麦克风" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <ComboBox x:Name="MicPicker" DisplayMemberPath="Name" AutomationProperties.Name="当前麦克风"
+                              SelectionChanged="OnMicrophoneChanged" />
+                    <UniformGrid Rows="1" Columns="2" Margin="0,7,0,0">
+                        <Button x:Name="CheckButton" Content="检测连接" HorizontalAlignment="Stretch"
+                                Margin="0,0,3,0" Padding="4,4" Click="OnProbe" />
+                        <Button x:Name="SetupButton" Content="配置 APO" HorizontalAlignment="Stretch"
+                                Margin="3,0,0,0" Padding="4,4" Click="OnSetup" />
+                    </UniformGrid>
+                    <Button x:Name="RemoveButton" Content="移除 APO" Visibility="Collapsed" Margin="0,6,0,0" Click="OnRemoveApo" />
+                    <CheckBox x:Name="MonitorToggle" Content="麦克风监听" HorizontalAlignment="Left"
+                              MinHeight="24" Margin="0,10,0,0" Click="OnMonitorToggle" />
+
+                    <Separator Margin="0,15,0,11" />
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" x:Name="VolumeText" Text="70%" Style="{StaticResource SecondaryText}" Margin="6,0,0,0" />
+                        <TextBlock Text="总音量" FontWeight="SemiBold" />
+                    </DockPanel>
+                    <Slider x:Name="VolumeSlider" Margin="0,5,0,0" Minimum="0" Maximum="100" TickFrequency="1"
+                            IsSnapToTickEnabled="True" ValueChanged="OnVolume" LostMouseCapture="OnVolumeDragFinished"
+                            AutomationProperties.Name="总音效音量" />
+                    <DockPanel Margin="0,12,0,0">
+                        <TextBlock DockPanel.Dock="Right" x:Name="CompensationText" Style="{StaticResource SecondaryText}"
+                                   Margin="6,0,0,0" />
+                        <CheckBox x:Name="CompensationToggle" Content="增益补偿" HorizontalAlignment="Left"
+                                  MinHeight="24" Click="OnCompensationToggle" />
+                    </DockPanel>
+                    <Slider x:Name="CompensationSlider" Margin="0,5,0,0" Minimum="0" Maximum="100" TickFrequency="1"
+                            IsSnapToTickEnabled="True" IsEnabled="{Binding IsChecked, ElementName=CompensationToggle}"
+                            ValueChanged="OnCompensationStrength" LostMouseCapture="OnVolumeDragFinished"
+                            AutomationProperties.Name="增益补偿强度" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="17,15,17,7">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Padding="11,9,11,10">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" x:Name="StopButton" Content="停止" Click="OnStop" MinWidth="63" IsEnabled="False"
+                                VerticalAlignment="Center" AutomationProperties.Name="停止播放" />
+                        <TextBlock x:Name="PlaybackName" Text="等待播放" FontSize="17" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" Margin="0,0,13,0" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <DockPanel Grid.Row="1" Margin="0,8,0,0">
+                        <TextBlock DockPanel.Dock="Right" x:Name="PlaybackTime" Text="0:00" Style="{StaticResource SecondaryText}"
+                                   VerticalAlignment="Center" Margin="10,0,0,0" />
+                        <Border x:Name="PlaybackTrack" Height="19" Background="Transparent"
+                                MouseLeftButtonDown="OnPlaybackSeekDown" MouseMove="OnPlaybackSeekMove"
+                                MouseLeftButtonUp="OnPlaybackSeekUp" LostMouseCapture="OnPlaybackSeekLost">
+                            <ProgressBar x:Name="PlaybackProgress" Maximum="1" Height="5" VerticalAlignment="Center"
+                                         IsHitTestVisible="False" AutomationProperties.Name="播放进度" />
+                        </Border>
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <DockPanel Grid.Row="1" Margin="0,12,0,7">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="DeleteSelectedButton" Content="删除所选" Click="OnDeleteSelected"
+                            Visibility="Collapsed" MinHeight="31" Margin="0,0,6,0" />
+                    <Button x:Name="SelectAllSoundsButton" Content="全选" Click="OnToggleSelectAllSounds"
+                            Visibility="Collapsed" MinHeight="31" MinWidth="78" Margin="0,0,6,0" />
+                    <Button x:Name="CancelMultiSelectButton" Content="取消多选" Click="OnCancelMultiSelect"
+                            Visibility="Collapsed" MinHeight="31" />
+                    <Button x:Name="AddCategoryButton" Click="OnNewCategory" MinWidth="33" MinHeight="31" Padding="5,3"
+                            AutomationProperties.Name="新建分类">
+                        <TextBlock Style="{StaticResource CommandIcon}" Text="&#xE710;" />
+                    </Button>
+                    <Button x:Name="DeleteCategoryButton" Content="删除分类" Click="OnDeleteOpenCategory"
+                            Visibility="Collapsed" MinHeight="31" Margin="0,0,6,0" />
+                    <Button x:Name="ImportButton" Click="OnImport" Visibility="Collapsed" MinHeight="31" AutomationProperties.Name="导入音频">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource CommandIcon}" Text="&#xE710;" Margin="0,0,6,0" />
+                            <TextBlock Text="导入音频" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <Button x:Name="BackToCategories" DockPanel.Dock="Left" Click="OnBackToCategories" Visibility="Collapsed"
+                        Width="33" MinHeight="31" Padding="5,3" Margin="0,0,8,0"
+                        AutomationProperties.Name="返回分类">
+                    <TextBlock Style="{StaticResource CommandIcon}" Text="&#xE72B;" />
+                </Button>
+                <DockPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock x:Name="LibraryCount" DockPanel.Dock="Right" Style="{StaticResource SecondaryText}" Margin="8,0,0,0" />
+                    <TextBlock x:Name="LibraryTitle" Text="音频分类" FontSize="18" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </DockPanel>
+
+            <Border Grid.Row="2" x:Name="CreateCategoryForm" Visibility="Collapsed" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4" Margin="0,0,0,7" Padding="8">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="取消" Click="OnCancelCategory" Margin="5,0,0,0" />
+                    <Button DockPanel.Dock="Right" x:Name="CreateCategoryButton" Content="添加" IsEnabled="False"
+                            Style="{DynamicResource AccentButtonStyle}" Click="OnCreateCategory" Margin="6,0,0,0" />
+                    <TextBlock DockPanel.Dock="Left" Text="分类名称" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBox x:Name="NewCategoryName" PreviewKeyDown="OnCategoryNameKeyDown" TextChanged="OnCategoryNameChanged"
+                             AutomationProperties.Name="分类名称" />
+                </DockPanel>
+            </Border>
+
+            <ListBox Grid.Row="3" x:Name="CategoryList" HorizontalContentAlignment="Stretch"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     PreviewMouseLeftButtonDown="OnLibraryRowDown" PreviewMouseLeftButtonUp="OnLibraryRowUp"
+                     PreviewMouseMove="OnLibraryRowMove" PreviewDragOver="OnLibraryDragOver"
+                     DragLeave="OnLibraryDragLeave" PreviewDrop="OnLibraryDrop"
+                     KeyDown="OnCategoryKeyDown" ContextMenuOpening="OnLibraryMenuOpening"
+                     SelectionChanged="OnLibrarySelectionChanged"
+                     AutomationProperties.Name="音频分类">
+                <ListBox.ContextMenu>
+                    <ContextMenu PreviewMouseRightButtonDown="OnLibraryMenuRightClick"
+                                 PreviewMouseRightButtonUp="OnLibraryMenuRightClick">
+                        <MenuItem Header="重命名" IsEnabled="{Binding CanRename}" Click="OnRenameCategory" />
+                        <Separator />
+                        <MenuItem Header="删除分类" IsEnabled="{Binding CanDelete}" Click="OnDeleteCategoryFromMenu" />
+                        <MenuItem Header="多选" Click="OnToggleMultiSelect" />
+                    </ContextMenu>
+                </ListBox.ContextMenu>
+                <ListBox.Resources>
+                    <Thickness x:Key="ListBoxItemPadding">9,3,9,3</Thickness>
+                </ListBox.Resources>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel MinHeight="30" Background="Transparent">
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource CommandIcon}" Text="&#xE76C;" FontSize="11"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="13,0,1,0" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <CheckBox Width="20" Height="20" MinWidth="0" MinHeight="0" Padding="0"
+                                          IsChecked="{Binding IsEnabled, Mode=OneWay}" Click="OnCategoryEnabledChanged"
+                                          AutomationProperties.Name="{Binding Name, StringFormat='启动 {0} 的全局快捷键'}" />
+                                <TextBlock x:Name="CategoryToggleLabel" Text="启动" Margin="6,0,0,0" VerticalAlignment="Center"
+                                           Cursor="Hand" MouseLeftButtonUp="OnCategoryEnableLabelClick" />
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource SecondaryText}" Text="{Binding CountLabel}" Margin="10,0,0,0" />
+                            <Path DockPanel.Dock="Left" Data="M1,5 V3 Q1,2 2,2 H7 L9,4 H17 Q18,4 18,5 V13 Q18,14 17,14 H2 Q1,14 1,13 V5 Z M1,6 H18"
+                                  Width="17" Height="14" Stretch="Uniform" Stroke="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                  StrokeThickness="1.3" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,9,0" />
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasShortcutConflict}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Grid Grid.Row="3" x:Name="SoundTable" Visibility="Collapsed">
+                <ListView x:Name="SoundsList" SelectionMode="Single"
+                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                          PreviewMouseLeftButtonDown="OnLibraryRowDown" PreviewMouseLeftButtonUp="OnLibraryRowUp"
+                          PreviewMouseRightButtonDown="OnSoundRowRightButtonDown"
+                          PreviewMouseMove="OnLibraryRowMove" PreviewDragOver="OnLibraryDragOver"
+                          DragLeave="OnLibraryDragLeave" PreviewDrop="OnLibraryDrop"
+                          SelectionChanged="OnLibrarySelectionChanged" KeyDown="OnSoundListKeyDown"
+                          SizeChanged="OnSoundListSizeChanged" ContextMenuOpening="OnLibraryMenuOpening" AutomationProperties.Name="音频列表">
+                    <ListView.Resources>
+                        <ContextMenu x:Key="SoundMultiSelectMenu" PreviewMouseRightButtonDown="OnLibraryMenuRightClick"
+                                     PreviewMouseRightButtonUp="OnLibraryMenuRightClick">
+                            <MenuItem Header="删除音频" Click="OnRemove" />
+                            <MenuItem Header="更换分类" IsEnabled="{Binding}" Click="OnMoveSelectedSounds" />
+                        </ContextMenu>
+                    </ListView.Resources>
+                    <ListView.ContextMenu>
+                        <ContextMenu PreviewMouseRightButtonDown="OnLibraryMenuRightClick"
+                                     PreviewMouseRightButtonUp="OnLibraryMenuRightClick">
+                            <MenuItem Header="编辑音频" Click="OnEditAudio" />
+                            <MenuItem Header="快捷键" Click="OnSoundShortcut" />
+                            <MenuItem Header="音量设置" Click="OnSoundVolume" />
+                            <MenuItem Header="分类" Click="OnSoundCategory" />
+                            <MenuItem Header="重命名" Click="OnRenameSound" />
+                            <Separator />
+                            <MenuItem Header="删除音频" Click="OnRemove" />
+                            <MenuItem Header="多选" Click="OnToggleMultiSelect" />
+                        </ContextMenu>
+                    </ListView.ContextMenu>
+                    <ListView.View>
+                        <GridView AllowsColumnReorder="False">
+                            <GridViewColumn x:Name="SoundNameColumn" Header="音频" Width="257">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <CheckBox x:Name="SoundSelectionBox" DockPanel.Dock="Left" Width="20" Height="20" MinWidth="0" MinHeight="0"
+                                                      Padding="0" Margin="0,0,6,0" VerticalAlignment="Center" Focusable="False"
+                                                      Visibility="Collapsed"
+                                                      AutomationProperties.Name="{Binding Sound.Name, StringFormat='选中 {0}'}"
+                                                      IsChecked="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListViewItem}, Mode=TwoWay}" />
+                                            <TextBlock Text="{Binding Sound.Name}" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" Margin="1,0,4,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasShortcutConflict}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DockPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding SelectionMode, RelativeSource={RelativeSource AncestorType=ListView}}" Value="Multiple">
+                                                <Setter TargetName="SoundSelectionBox" Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="时长" Width="81" DisplayMemberBinding="{Binding Sound.Duration}" />
+                            <GridViewColumn Header="操作" Width="138">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="试听" Click="OnPreview" Padding="7,3" MinWidth="49" />
+                                            <Button Content="播放" Click="OnInject" Padding="7,3" MinWidth="49" Margin="5,0,0,0" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
